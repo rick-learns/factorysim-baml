@@ -1,0 +1,112 @@
+{
+  "edges": [
+    {
+      "id": "spec-code",
+      "moved": 480
+    },
+    {
+      "id": "code-review",
+      "moved": 632
+    },
+    {
+      "id": "review-ci",
+      "moved": 430
+    },
+    {
+      "id": "ci-deploy",
+      "moved": 379
+    },
+    {
+      "id": "review-code",
+      "moved": 119
+    },
+    {
+      "id": "ci-code",
+      "moved": 50
+    }
+  ],
+  "events": 2949,
+  "finished": true,
+  "horizonMinutes": 7200.0,
+  "modelVersion": 1,
+  "stations": [
+    {
+      "avgWaitMinutes": 0.19354166666666667,
+      "busy": 0,
+      "caught": 0,
+      "completed": 480,
+      "cost": 6687.311111111111,
+      "id": "spec",
+      "queue": 0,
+      "started": 480,
+      "utilization": 0.6965949074074074,
+      "workers": 1
+    },
+    {
+      "avgWaitMinutes": 70.99897798742138,
+      "busy": 4,
+      "caught": 0,
+      "completed": 632,
+      "cost": 1908.0,
+      "id": "code",
+      "queue": 13,
+      "started": 636,
+      "utilization": 0.9940949074074074,
+      "workers": 4
+    },
+    {
+      "avgWaitMinutes": 486.9637878787879,
+      "busy": 1,
+      "caught": 120,
+      "completed": 549,
+      "cost": 11867.694444444445,
+      "id": "review",
+      "queue": 82,
+      "started": 550,
+      "utilization": 0.9889745370370371,
+      "workers": 1
+    },
+    {
+      "avgWaitMinutes": 0.0,
+      "busy": 1,
+      "caught": 50,
+      "completed": 429,
+      "cost": 172.00000000000136,
+      "id": "ci",
+      "queue": 0,
+      "started": 430,
+      "utilization": 0.11288888888888889,
+      "workers": 6
+    },
+    {
+      "avgWaitMinutes": 0.07308707124010554,
+      "busy": 0,
+      "caught": 0,
+      "completed": 379,
+      "cost": 37.90000000000027,
+      "id": "deploy",
+      "queue": 0,
+      "started": 379,
+      "utilization": 0.15791666666666668,
+      "workers": 1
+    }
+  ],
+  "timeMinutes": 7200.0,
+  "totals": {
+    "arrived": 480,
+    "backlog": 0,
+    "cost": 20672.905555555557,
+    "costPerShipped": 54.5459249486954,
+    "defectsCaught": 170,
+    "defectsEscaped": 54,
+    "defectsIntroduced": 256,
+    "leadTimeP50Minutes": 727.45,
+    "leadTimeP95Minutes": 1945.5333333333333,
+    "reworkCapHits": 1,
+    "reworks": 169,
+    "shipped": 379,
+    "throughputPerDay": 75.8,
+    "wip": 101
+  },
+  "truncated": false
+}

@@ -1,0 +1,12 @@
+[package]
+name = "factorysim"
+
+[generator.web]
+output_type = "typescript/web"
+output_dir = "web/src"
+naming_convention = "preserve-case"
+
+[generator.node]
+output_type = "typescript/node"
+output_dir = "bench/node"
+naming_convention = "preserve-case"
