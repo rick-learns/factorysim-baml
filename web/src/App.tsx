@@ -359,6 +359,9 @@ export function App() {
           value={doc.name}
           onChange={(e) => setDoc((d) => ({ ...d, name: e.target.value }))}
         />
+        <span className="engine-pill" title="Powered by the BAML 0.26.0 engine running via @boundaryml/baml-bridge-web">
+          BAML 0.26
+        </span>
         <div className="group">
           <span className="muted">Add</span>
           <button onClick={() => addStation("human")}>+ Human</button>

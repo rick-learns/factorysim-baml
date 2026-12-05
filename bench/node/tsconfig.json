@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "baml_sdk",
+    "outDir": "dist",
+    "skipLibCheck": true,
+    "strict": false
+  },
+  "include": ["baml_sdk/**/*.ts"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "factorysim-baml-node-bench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@boundaryml/baml-bridge": "0.26.0"
+  }
+}

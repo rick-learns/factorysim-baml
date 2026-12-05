@@ -1,46 +1,62 @@
-import init, { Simulation, validate as wasmValidate } from "./wasm/factory_wasm.js";
 import type { Scenario, Series, Snapshot, ValidationError } from "./types";
 
-let ready: Promise<unknown> | null = null;
+type BamlSdk = typeof import("./baml_sdk/index.js");
+
+let sdk: BamlSdk | null = null;
+let ready: Promise<BamlSdk> | null = null;
+
+function requireSdk(): BamlSdk {
+  if (!sdk) {
+    throw new Error("BAML engine not initialized; await loadEngine() first.");
+  }
+  return sdk;
+}
 
 export function loadEngine(): Promise<unknown> {
-  ready ??= init();
+  ready ??= import("./baml_sdk/index.js").then((mod) => {
+    sdk = mod;
+    return mod;
+  });
   return ready;
 }
 
 export function validate(scenario: Scenario): ValidationError[] {
-  return wasmValidate(JSON.stringify(scenario)) as ValidationError[];
+  const errs = requireSdk().validate_sync(JSON.stringify(scenario));
+  return errs.map((e) => ({ target: e.target ?? null, message: e.message }));
 }
 
-/** Thin typed wrapper; one instance per run. Call `free()` when replacing it. */
+/** Thin typed wrapper backed by the BAML engine handle registry; call `free()` when replacing it. */
 export class Run {
-  private sim: Simulation;
+  private handle: number;
+  private freed = false;
 
   constructor(scenario: Scenario) {
-    this.sim = new Simulation(JSON.stringify(scenario));
+    this.handle = requireSdk().sim_create_sync(JSON.stringify(scenario));
   }
 
   advanceTo(minutes: number, maxEvents: number): number {
-    return this.sim.advance_to(minutes, maxEvents);
+    return requireSdk().sim_advance_to_sync(this.handle, minutes, maxEvents);
   }
 
   runToEnd(): void {
-    this.sim.run_to_end();
+    requireSdk().sim_run_to_end_sync(this.handle);
   }
 
   get finished(): boolean {
-    return this.sim.finished();
+    return requireSdk().sim_finished_sync(this.handle);
   }
 
   snapshot(): Snapshot {
-    return this.sim.snapshot() as Snapshot;
+    return requireSdk().sim_snapshot_sync(this.handle) as unknown as Snapshot;
   }
 
   series(): Series {
-    return this.sim.series() as Series;
+    return requireSdk().sim_series_sync(this.handle) as unknown as Series;
   }
 
   free(): void {
-    this.sim.free();
+    if (this.freed) return;
+    this.freed = true;
+    requireSdk().sim_free_sync(this.handle);
   }
 }
