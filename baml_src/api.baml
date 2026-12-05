@@ -61,9 +61,15 @@ function sim_create(scenario_json: string) -> int throws InvalidScenario {
     id
 }
 
-function sim_advance_to(handle: int, minutes: float, max_events: int) -> int throws InvalidHandle {
+function sim_advance_to(handle: int, minutes: float | int, max_events: int) -> int
+    throws InvalidHandle
+{
     let sim = get_sim(handle);
-    sim.advance_to(minutes, max_events)
+    let mins = match (minutes) {
+        let m: int => m + 0.0,
+        let m: float => m,
+    };
+    sim.advance_to(mins, max_events)
 }
 
 function sim_run_to_end(handle: int) -> void throws InvalidHandle {

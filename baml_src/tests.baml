@@ -307,3 +307,31 @@ test "agentic template matches golden snapshot" {
     let actual = run_sim(doc.scenario).snapshot();
     assert.equal(actual, expected);
 }
+
+test "huge arrival interval only produces initial arrival" {
+    let s = make_scenario([make_station("a", 1, make_constant(0.0))], []);
+    s.horizonMinutes = 3.0 / 60.0;
+    s.arrivalIntervalMinutes = 1e100;
+    let snap = run_sim(s).snapshot();
+    assert.equal(snap.totals.arrived, 1);
+    assert.equal(snap.totals.shipped, 1);
+}
+
+test "nan minutes clamps to zero instead of horizon" {
+    let sim = Sim.create(
+        make_scenario([make_station("a", 1, make_constant(5.0))], []),
+    );
+    sim.advance_to(float.nan(), 100);
+    let snap = sim.snapshot();
+    assert.equal(snap.timeMinutes, 0.0);
+    assert.is_true(!snap.finished);
+}
+
+test "validation enforces u32 integer bounds" {
+    let s = make_factory(1);
+    s.seed = -1;
+    s.maxRework = -5;
+    s.stations[0].workers = 5_000_000_000;
+    let errs = validate_scenario(s);
+    assert.equal(errs.length(), 3);
+}

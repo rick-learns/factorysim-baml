@@ -77,6 +77,8 @@ class Sim {
     items: Item[],
     backlog: IntQueue,
     lead_times: int[],
+    sorted_lead_times: int[],
+    sorted_lead_count: int,
 
     arrived: int,
     shipped: int,
@@ -164,7 +166,11 @@ class Sim {
         let horizon = to_seconds(scenario.horizonMinutes);
         let raw_sample = horizon / SAMPLES_PER_RUN;
         let sample_every = if (raw_sample > 60) { raw_sample } else { 60 };
-        let raw_arrival = to_seconds(scenario.arrivalIntervalMinutes);
+        let raw_arrival = if (scenario.arrivalIntervalMinutes >= scenario.horizonMinutes) {
+            horizon
+        } else {
+            to_seconds(scenario.arrivalIntervalMinutes)
+        };
         let arrival_interval = if (raw_arrival > 1) { raw_arrival } else { 1 };
         let entry_idx = station_index.get(scenario.entry) ?? 0;
 
@@ -179,6 +185,7 @@ class Sim {
 
         let empty_items: Item[] = [];
         let empty_leads: int[] = [];
+        let empty_sorted_leads: int[] = [];
         let empty_f: float[] = [];
         let empty_i1: int[] = [];
         let empty_i2: int[] = [];
@@ -198,6 +205,8 @@ class Sim {
             items: empty_items,
             backlog: IntQueue.create(),
             lead_times: empty_leads,
+            sorted_lead_times: empty_sorted_leads,
+            sorted_lead_count: 0,
             arrived: 0,
             shipped: 0,
             wip: 0,
@@ -239,7 +248,7 @@ class Sim {
     }
 
     function advance_to(self, minutes: float, max_events: int) -> int {
-        let clamped_min = if (minutes <= 0.0) {
+        let clamped_min = if (minutes.is_nan() || minutes <= 0.0) {
             0.0
         } else if (minutes > self.scenario.horizonMinutes) {
             self.scenario.horizonMinutes
@@ -500,8 +509,13 @@ class Sim {
             });
         }
 
-        let lead = self.lead_times.slice(0, self.lead_times.length());
-        lead.sort_by_key((x) -> { x });
+        if (self.sorted_lead_count != self.lead_times.length()) {
+            let lead = self.lead_times.slice(0, self.lead_times.length());
+            lead.sort_by_key((x) -> { x });
+            self.sorted_lead_times = lead;
+            self.sorted_lead_count = self.lead_times.length();
+        }
+        let lead = self.sorted_lead_times;
 
         let cost_per_shipped: float? = if (self.shipped > 0) {
             total_cost / (self.shipped + 0.0)
