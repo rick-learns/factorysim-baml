@@ -402,9 +402,27 @@ class Sim {
             it.defect = false;
         }
 
-        let caught_roll = self.chance(station, st.detection_rate);
-        let caught = caught_roll && it.defect && !it.waved_through;
-        let introduced = self.chance(station, st.defect_rate);
+        let can_catch = it.defect && !it.waved_through && st.detection_rate > 0.0;
+        let can_introduce = !it.defect && st.defect_rate > 0.0;
+        let draw_detection = can_catch && st.detection_rate < 1.0;
+        let draw_defect = can_introduce && st.defect_rate < 1.0;
+        let caught = can_catch;
+        let introduced = can_introduce;
+        let rng = st.rng;
+        if (!draw_detection && !draw_defect) {
+            rng.skip(true);
+        } else {
+            if (draw_detection) {
+                caught = rng.uniform() < st.detection_rate;
+            } else {
+                rng.skip(false);
+            }
+            if (draw_defect) {
+                introduced = rng.uniform() < st.defect_rate;
+            } else {
+                rng.skip(false);
+            }
+        }
 
         if (caught) {
             self.defects_caught += 1;

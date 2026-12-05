@@ -335,3 +335,35 @@ test "validation enforces u32 integer bounds" {
     let errs = validate_scenario(s);
     assert.equal(errs.length(), 3);
 }
+
+test "limb pcg64 matches bigint reference across seeds and utf8 ids" {
+    let mult = 0x2360_ED05_1FC6_5DA4_4385_DF64_9FCC_F645n;
+    for (let seed in [0, 1, 42, 2147483648, 4294967295]) {
+        for (let name in ["", "spec", "review", "üñî 🏭"]) {
+            let rng = Pcg64Mcg.from_station(seed, name);
+            let h = FNV_OFFSET_64;
+            let bytes = name.to_utf8();
+            let bi = 0;
+            while (bi < bytes.length()) {
+                h = ((h ^ (0n + bytes[bi])) * FNV_PRIME_64) & MASK_64;
+                bi += 1;
+            }
+            let ref_state = ((((0n + seed) & MASK_32) << 64) | h | 1n) & MASK_128;
+            let step = 0;
+            while (step < 50) {
+                ref_state = (ref_state * mult) & MASK_128;
+                let rot = (ref_state >> 122).to_int() catch (e) {
+                    baml.errors.InvalidArgument => 0,
+                };
+                let xsl = ((ref_state >> 64) ^ (ref_state & MASK_64)) & MASK_64;
+                let expected_u64 = if (rot == 0) {
+                    xsl
+                } else {
+                    ((xsl >> rot) | ((xsl << (64 - rot)) & MASK_64)) & MASK_64
+                };
+                assert.equal(rng.next_u64(), expected_u64);
+                step += 1;
+            }
+        }
+    }
+}
