@@ -1,3 +1,4 @@
+.baml/
 node_modules/
 web/dist/
 web/src/baml_sdk/
